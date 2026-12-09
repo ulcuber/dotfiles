@@ -52,6 +52,7 @@ cursor-scroll = ns-resize
 ; enable-ipc = true
 
 [bar/free]
+monitor = ${env:MONITOR:}
 override-redirect = true
 height = 24pt
 line-size = 0
@@ -154,7 +155,7 @@ border-right-size = 3pt
 border-bottom-size = 3pt
 label-empty-background = ${colors.background-empty}
 separator = " "
-modules-center = date time-utc time-moscow
+modules-center = date time-utc time-ulyanovsk
 
 [bar/time]
 inherit = bar/free
@@ -342,6 +343,11 @@ interval = 60
 [module/time-moscow]
 type = custom/script
 exec = TZ=Europe/Moscow date +"MSC: %H:%M"
+interval = 60
+
+[module/time-ulyanovsk]
+type = custom/script
+exec = TZ=Europe/Ulyanovsk date +"ULK: %H:%M"
 interval = 60
 
 [module/binary-time]

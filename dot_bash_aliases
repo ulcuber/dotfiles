@@ -1,4 +1,4 @@
-alias h='offset=$((LINES / 2 - 2)); for ((n=0; n < offset; n++)); do echo; done && figlet -w $COLUMNS -c -f big "If you gaze long enough into an abyss, the abyss will gaze back into you." && sleep 10 && video2ascii'
+alias h='offset=$((LINES / 2 - 2)); for ((n=0; n < offset; n++)); do echo; done && figlet -w $COLUMNS -c -f big "If you gaze long enough into an abyss, the abyss will gaze back into you." && sleep 10 && video2ascii --converter 4blackwhite'
 
 # Laravel
 alias tinker="./artisan tinker"

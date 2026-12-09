@@ -125,12 +125,12 @@ sudo pacman -S intel-compute-runtime
 # fonts. You may want for PS1 return icons. And the last is needed for polybar
 sudo pacman -S noto-fonts-emoji noto-fonts-cjk otf-comicshanns-nerd
 sudo pacman -S git figlet fortune-mod bash-completion jq yazi ncdu ouch w3m imagemagick rsync fzf less
+# yazi pdf preview
+sudo pacman -S poppler
 # xorg. Includes i3 keybinds. acpilight -> xbacklight but not xrandr
 sudo pacman -S xorg-server xorg-xinit i3-wm polybar rofi picom feh scrot xdotool kitty xclip gvim acpilight playerctl xsettingsd xorg-xev xorg-xkill
-# web browser
+# web browser or helium-browser, chromium, firefox, etc
 sudo pacman -S ungoogled-chromium
-# or
-sudo pacman -S chromium
 # other utils
 sudo pacman -S graphviz tmux perl-image-exiftool
 # video player
@@ -146,8 +146,11 @@ sudo pacman -S hunspell-en_us hunspell-ru
 
 # java runtime
 sudo pacman -S jre-openjdk
+
 # vim COC bash
 sudo pacman -S shellcheck-bin
+# vim-sqlformat
+sudo pacman -S python-sqlparse
 ```
 
 ### Power profiles
@@ -402,6 +405,14 @@ sudo pacman -S php-fpm php-fpm-openrc php-pgsql php-apcu php-imagick php-redis p
 
 cd /usr/bin
 sudo ln -s php php8.5
+
+# uncomment extensions: bcmath curl iconv intl mysqli pdo_mysql pdo_pgsql pdo_sqlite pgsql sockets sodium sqlite3 zip
+sudo vim /etc/php/php.ini
+sudo vim /etc/php/conf.d/redis.ini
+sudo vim /etc/php/conf.d/igbinary.ini
+sudo vim /etc/php/php-fpm.d/www.conf
+
+sudo rc-service php-fpm start
 ```
 
 ## Composer
@@ -426,15 +437,10 @@ sudo mv /tmp/pie.phar /usr/local/bin/pie
 sudo chmod u+x /usr/local/bin/pie
 
 pie install swoole/swoole
+pie install xdebug/xdebug
 ```
 
-```bash
-# uncomment extensions: bcmath curl iconv intl mysqli pdo_mysql pdo_pgsql pdo_sqlite pgsql sockets sodium sqlite3 zip
-sudo vim /etc/php/php.ini
-
-sudo vim /etc/php/php-fpm.d/www.conf
-sudo rc-service php-fpm start
-```
+[Setup Xedug](gist)
 
 # MySQL
 
@@ -443,6 +449,17 @@ sudo pacman -S mariadb mariadb-openrc
 sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
 sudo vim ~/.my.cnf
 sudo rc-service mysql start
+# or
+sudo rc-service mariadb start
+```
+
+# PostreSQL
+
+```bash
+sudo pacman -S postgresql postgresql-openrc
+sudo -iH -u postgres initdb -D /var/lib/postgres/data
+sudo -iH -u postgres
+createuser --interactive
 ```
 
 # Server: nginx
@@ -661,3 +678,4 @@ sudo rc-update add consolefont boot
 - Copy your `~/.local/share/fonts`
 - `battery` and `power_now` utils
 - `bash-scripts`
+- `~/.vim/coc-settings.json`. You can use `:CocConfig`. Usually too platform specific to keep in chezmoi

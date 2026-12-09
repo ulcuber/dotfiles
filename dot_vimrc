@@ -144,14 +144,15 @@ nnoremap <Leader>tt :term<CR><C-w>T
 nnoremap <Leader>tr :tab term %<CR>
 nnoremap <Leader>ti :term ./artisan tinker<CR><C-w>T
 nnoremap <Leader>tp :term psysh<CR><C-w>T
-nnoremap <Leader>tl :term ./artisan test --no-coverage %<CR><C-w>T
-vnoremap <Leader>tl "1y:execute 'term ./artisan test --no-coverage --filter ' . shellescape(trim(@1)) . ' ' . expand('%')<CR><C-w>T
+nnoremap <Leader>tl :term ./artisan test %<CR><C-w>T
+vnoremap <Leader>tl "1y:execute 'term ./artisan test --filter ' . shellescape(trim(@1)) . ' ' . expand('%')<CR><C-w>T
+nnoremap <Leader>tv :term ./artisan test -vvv %<CR><C-w>T
 nnoremap <Leader>tu :term php ./vendor/bin/phpunit --no-coverage %<CR><C-w>T
 vnoremap <Leader>tu "1y:execute 'term php ./vendor/bin/phpunit --no-coverage --filter ' . shellescape(trim(@1)) . ' ' . expand('%')<CR><C-w>T
 nnoremap <Leader>ty :term phpdbg ./vendor/bin/phpunit --no-coverage %<CR><C-w>T
 vnoremap <Leader>ty "1y:execute 'term phpdbg ./vendor/bin/phpunit --no-coverage --filter ' . shellescape(trim(@1)) . ' ' . expand('%')<CR><C-w>T
-nnoremap <Leader>td :term php-xdebug ./artisan test --no-coverage %<CR><C-w>T
-vnoremap <Leader>td "1y:execute 'term php-xdebug ./artisan test --no-coverage --filter ' . shellescape(trim(@1)) . ' ' . expand('%')<CR><C-w>T
+nnoremap <Leader>td :term php-xdebug ./artisan test %<CR><C-w>T
+vnoremap <Leader>td "1y:execute 'term php-xdebug ./artisan test --filter ' . shellescape(trim(@1)) . ' ' . expand('%')<CR><C-w>T
 nnoremap <Leader>tg :exe "tab term glow " . escape(expand('%'), ' ')<CR>
 nnoremap <Leader>tm :term make<CR><C-w>T
 nnoremap <Leader>tc :term cargo test<CR><C-w>T
