@@ -75,7 +75,11 @@ if [ "$USER" != "root" ]; then
     if [ -z "${debian_chroot:-}" ] && [ -r /etc/debian_chroot ]; then
         debian_chroot=$(cat /etc/debian_chroot)
     fi
-    OS=$(grep -Po "(?<=^ID=)'?\w+" /etc/os-release | tr -d "'")
+    if [[ -f /etc/os-release ]]; then
+        OS=$(grep -Po "(?<=^ID=)'?\w+" /etc/os-release | tr -d "'")
+    elif [[ -n "$TERMUX_VERSION" ]]; then
+        OS="Termux"
+    fi
     if [[ "$debian_chroot" =~ $OS\+*$ ]]; then
         debian_chroot="$debian_chroot+"
     else
