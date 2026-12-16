@@ -530,18 +530,36 @@ See: <https://gist.github.com/ulcuber/ea20e10fa961721afb94e7552ec9992b>
 
 # Runlevels
 
-```bash
-sudo rc-update -s add default lempv
-sudo rc-update add nginx lempv
-sudo rc-update add mysql lempv
-sudo rc-update add php-fpm lempv
-sudo rc-update add valkey lempv
+For project
 
-sudo rc-update -s add default leppv
-sudo rc-update add nginx leppv
+```bash
+sudo rc-update -s add default project
+sudo rc-update add nginx project
+sudo rc-update add mariadb project
 sudo rc-update add postgres leppv
-sudo rc-update add php-fpm leppv
-sudo rc-update add valkey leppv
+sudo rc-update add php-fpm project
+sudo rc-update add valkey project
+
+sudo rc-update delete mysql project
+```
+
+For power efficiency
+
+```bash
+sudo rc-update delete agetty.tty2 default
+sudo rc-update delete agetty.tty3 default
+sudo rc-update delete agetty.tty4 default
+sudo rc-update delete agetty.tty5 default
+sudo rc-update delete agetty.tty6 default
+
+sudo rc-update add agetty.tty1 server
+sudo rc-update add NetworkManager server
+sudo rc-update add dbus server
+sudo rc-update add local server
+sudo rc-update add netmount server
+sudo rc-update add power-profiles-daemon server
+sudo rc-update add relay server
+sudo rc-update add x11-cleanup server
 ```
 
 # Node
