@@ -62,6 +62,8 @@ You can install `sshd` to continue from another machine after reboot:
 pacman -S openssh-openrc
 vim /etc/ssh/sshd_config
 rc-update add sshd default
+
+# will not work on not booted system
 rc-service sshd start
 ```
 
@@ -124,7 +126,7 @@ sudo pacman -S intel-compute-runtime
 ```bash
 # fonts. You may want for PS1 return icons. And the last is needed for polybar
 sudo pacman -S noto-fonts-emoji noto-fonts-cjk otf-comicshanns-nerd
-sudo pacman -S git figlet fortune-mod bash-completion jq yazi ncdu ouch w3m imagemagick rsync fzf less
+sudo pacman -S git figlet fortune-mod bash-completion jq yazi ncdu ouch w3m imagemagick rsync fzf ripgrep less man-db man-pages
 # yazi pdf preview
 sudo pacman -S poppler
 # xorg. Includes i3 keybinds. acpilight -> xbacklight but not xrandr
@@ -134,7 +136,7 @@ sudo pacman -S ungoogled-chromium
 # other utils
 sudo pacman -S graphviz tmux perl-image-exiftool
 # video player
-vlc vlc-plugin-x264 vlc-plugin-ffmpeg
+sudo pacman -S vlc vlc-plugin-x264 vlc-plugin-ffmpeg
 # video recording
 sudo pacman -S obs-studio
 # video editing
@@ -235,7 +237,7 @@ go install mvdan.cc/sh/v3/cmd/shfmt@latest
 ## Artix
 
 ```bash
-sudo pacman -S make cmake cppcheck astyle
+sudo pacman -S --needed make cmake cppcheck astyle
 ```
 
 ## Gentoo
@@ -425,12 +427,12 @@ sudo rc-service kmonad status
 # PHP
 
 ```bash
-sudo pacman -S php-fpm php-fpm-openrc php-pgsql php-apcu php-imagick php-redis php-sqlite
+sudo pacman -S --needed php-fpm php-fpm-openrc php-pgsql php-apcu php-imagick php-gd php-redis php-sqlite php-sodium
 
 cd /usr/bin
 sudo ln -s php php8.5
 
-# uncomment extensions: bcmath curl iconv intl mysqli pdo_mysql pdo_pgsql pdo_sqlite pgsql sockets sodium sqlite3 zip
+# uncomment extensions: bcmath curl exif gd iconv intl mysqli pdo_mysql pdo_pgsql pdo_sqlite pgsql sockets sodium sqlite3 zip
 sudo vim /etc/php/php.ini
 sudo vim /etc/php/conf.d/redis.ini
 sudo vim /etc/php/conf.d/igbinary.ini
@@ -466,22 +468,25 @@ pie install xdebug/xdebug
 
 [Setup Xedug](gist)
 
-# MySQL
+# MySQL/MariaDB
 
 ```bash
 sudo pacman -S mariadb mariadb-openrc
 sudo mariadb-install-db --user=mysql --basedir=/usr --datadir=/var/lib/mysql
-sudo vim ~/.my.cnf
-sudo rc-service mysql start
-# or
+vim ~/.my.cnf
+sudo chmod go= ~/.my.cnf
 sudo rc-service mariadb start
+# deprecated
+sudo rc-service mysql start
 ```
 
 # PostreSQL
 
 ```bash
 sudo pacman -S postgresql postgresql-openrc
+sudo chage -E -1 postgres
 sudo -iH -u postgres initdb -D /var/lib/postgres/data
+sudo rc-service postgresql start
 sudo -iH -u postgres
 createuser --interactive
 ```
@@ -560,7 +565,7 @@ curl -fsSL https://bun.sh/install | bash
 You may want a workaround for vim ALE:
 
 ```bash
-ln -sf ~/.nvm/versions/node/v24.22.1/bin/node ~/.local/bin/node
+ln -sf ~/.nvm/versions/node/v26.15.0/bin/node ~/.local/bin/node
 ```
 
 ### Bun globals
@@ -607,7 +612,7 @@ sudo make install
 ```bash
 mkdir -p ~/git-repos/c
 git clone git@github.com:ulcuber/snote.git ~/git-repos/c/snote
-sudo pacman -S libx11 libxext libxft fontconfig freetype2
+sudo pacman -S --needed libx11 libxext libxft fontconfig freetype2
 cd ~/git-repos/c/snote
 make
 make install
@@ -652,7 +657,7 @@ mkdir -p ~/git-repos/c
 git clone git@gitlab.com:kraxel/fbida.git ~/git-repos/c/fbida
 cd ~/git-repos/c/fbida
 make
-cp build-meson-aspire/fbi ~/.local/bin/
+cp build-meson-<hostname>/fbi ~/.local/bin/
 ```
 
 - Neofetch
