@@ -184,6 +184,30 @@ rc-status -U
 pactl list sinks
 ```
 
+### Arch compat
+
+```bash
+sudo pacman -S artix-archlinux-support
+sudo vim /etc/pacman.conf
+```
+
+```
+# sudo pacman -S artix-archlinux-support
+[extra]
+Include = /etc/pacman.d/mirrorlist-arch
+```
+
+```bash
+sudo vim /etc/pacman.d/mirrorlist-arch
+```
+
+Select mirrors
+
+```bash
+sudo pacman-key --populate archlinux
+sudo pacman -Sy
+```
+
 # Rust
 
 ```bash
