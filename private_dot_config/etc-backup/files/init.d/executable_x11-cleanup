@@ -1,0 +1,19 @@
+#!/usr/bin/openrc-run
+
+description="Kill all processes from X11."
+
+start()
+{
+	ebegin "Terminating xdg-permission-store"
+	pkill -f xdg-permission-store
+	eend 0
+	ebegin "Terminating xdg-desktop-portal"
+	pkill -f xdg-desktop-portal
+	eend 0
+	ebegin "Terminating user"
+	rc-service user.victor stop
+	eend 0
+	ebegin "Reducing brightness"
+	xbacklight =0
+	eend 0
+}
