@@ -165,9 +165,10 @@ nnoremap <Leader>a "ayy:let @+ .= @a<CR>
 vnoremap <Leader>a "ay:let @+ .= @a<CR>
 
 if $TERMUX__PREFIX !=# ""
-  noremap <silent> <Leader>c :.w! ~/.cache/termux_clip<CR>
-  noremap <silent> <Leader>v :r ~/.cache/termux_clip<CR>
-  noremap <silent> <Leader>V :-r ~/.cache/termux_clip<CR>
+  nnoremap <silent> <Leader>c :call system('termux-clipboard-set', getline('.'))<CR>
+  vnoremap <silent> <Leader>c "1y:call system('termux-clipboard-set', getreg('1'))<CR>
+  nnoremap <silent> <Leader>v :r !termux-clipboard-get<CR>
+  nnoremap <silent> <Leader>V :-r !termux-clipboard-get<CR>
 else
   nnoremap <silent> <Leader>c "+yy
   vnoremap <silent> <Leader>c "+y
