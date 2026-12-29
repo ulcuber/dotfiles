@@ -680,6 +680,16 @@ cp build-meson-<hostname>/fbi ~/.local/bin/
 
 - Neofetch
 
+## i3lock-color
+
+<https://github.com/Raymo111/i3lock-color>
+
+### Getnoo
+
+```bash
+sudo emerge --ask --autounmask x11-misc/i3lock-color
+```
+
 # OpenRC Console Font
 
 ## Install fonts
