@@ -129,7 +129,7 @@ nnoremap <Leader>sc :call SafeSaveAndClose()<CR>
 nnoremap <Leader>w :w<CR>
 nnoremap <Leader>q :q<CR>
 
-nmap <Leader>jd i<C-R>=strftime("[%Y-%m-%d %H:%M]: ")<CR><Esc>
+nnoremap <Leader>jd i<C-R>=strftime("[%Y-%m-%d %H:%M]: ")<CR><Esc>
 
 if has('terminal')
 autocmd TerminalOpen * setlocal nonu nowrap
@@ -182,6 +182,26 @@ nnoremap <Leader>d :let @+ = ''<CR>
 vnoremap <silent> / "1y:let @"=@0<CR>/\V<C-R>=escape(@1, '/\')<CR><CR>
 nnoremap <Leader>yl :let @+ = expand('%') . ':' . line('.')<CR>
 nnoremap <Leader>yf :let @+ = expand('%')<CR>
+
+" Copy relative path on line 1 + file content
+nnoremap <Leader>yc :let @+ = expand('%') . "\n" . join(getline(1, '$'), "\n")<CR>
+" Paste from clipboard: create dirs, open tabnew, insert content, and save
+function! PasteFileFromClipboard() abort
+  let l:lines = split(@+, "\n", 1)
+  if len(l:lines) < 2
+    echoerr "Clipboard does not contain a path and content"
+    return
+  endif
+
+  let l:filepath = trim(l:lines[0])
+  let l:content = l:lines[1:]
+
+  call mkdir(fnamemodify(l:filepath, ':p:h'), 'p')
+  execute 'tabnew ' . fnameescape(l:filepath)
+  call setline(1, l:content)
+  write
+endfunction
+nnoremap <Leader>yv :call PasteFileFromClipboard()<CR>
 
 " macro
 nnoremap <Leader>m @q
@@ -339,38 +359,46 @@ let g:fzf_vim.preview_window = ['up,50%,border-none', 'ctrl-/']
 command! -bang -nargs=* Rg call fzf#vim#grep("rg --column --line-number --no-heading --color=always --smart-case -- ".fzf#shellescape(<q-args>), fzf#vim#with_preview({'options': '--delimiter : --nth 4..'}), <bang>0)
 
 function! OpenFileWithFzf(input, ...)
-  let opts = a:0 > 0 ? a:1 : {}
-  let use_git = get(opts, 'use_git', 0)
-  let input = trim(a:input)
+    let opts = a:0 > 0 ? a:1 : {}
+    let use_git = get(opts, 'use_git', 0)
+    let git_options = get(opts, 'git_options', '')
+    let input = trim(a:input)
 
-  " Match: file.php:45 or file.php(45)
-  let match = matchlist(input, '^\(.*[^:)]\)[:(]\(\d\+\)[):]\?$')
+    let match = matchlist(input, '\(/\?[^ ()]*\.php\)[:(]\(\d\+\)[):]\?')
 
-  if !empty(match) && !empty(match[1]) && !empty(match[2])
-    let filename = match[1]
-    let line_num = match[2]
-  else
     let filename = input
     let line_num = ''
-  endif
+    if !empty(match)
+        if !empty(match[1])
+            let filename = match[1]
+        endif
+        if !empty(match[2])
+            let line_num = match[2]
+        endif
+    endif
 
-  let processed_query = ProcessInputForFzf(filename)
+    let processed_query = ProcessInputForFzf(filename)
 
-  if use_git
-    call fzf#vim#gitfiles('', {
+    if use_git
+        call fzf#vim#gitfiles(git_options, {
           \ 'options': ['--query', processed_query],
           \ 'sink': { path -> s:HandleFileOpen(line_num, path) }
           \ })
-  else
-    call fzf#vim#files('', {
+    else
+        call fzf#vim#files('', {
           \ 'options': ['--query', processed_query],
           \ 'sink': { path -> s:HandleFileOpen(line_num, path) }
           \ })
-  endif
+    endif
 endfunction
 
 function! ProcessInputForFzf(input)
   let input = a:input
+
+  " git status aka GFiles?
+  if input =~ '^??'
+    return substitute(input, '^??\s+', '', 'g')
+  endif
 
   " PHP use statements
   if input =~ '^\s*use\s\+\S\+;\s*$'
@@ -411,23 +439,33 @@ function! ProcessStackTraceAndOpenFiles() range
 
     for i in range(len(lines) - 1, 0, -1)
         let line = lines[i]
-        if (line =~# 'app/' || line =~# 'tests/') && line !~# 'Middleware'
-            let input = matchstr(line, '\(app/\|tests/\).*$')
-
-            if !empty(input)
-                " Match: file.php:45 or file.php(45)
-                let match = matchlist(input, '^\(.*[^:)]\)[:(]\(\d\+\)[):]\?$')
-
-                if !empty(match) && !empty(match[1]) && !empty(match[2])
-                  let filename = match[1]
-                  let line_num = match[2]
-                else
-                  let filename = input
-                  let line_num = ''
-                endif
-                call s:HandleFileOpen(line_num, filename)
-            endif
+        if line =~# 'Middleware'
+            continue
         endif
+        if line =~# 'laravel/framework/src/Illuminate/Routing'
+            continue
+        endif
+        if line =~# 'laravel/framework/src/Illuminate/Pipeline'
+            continue
+        endif
+        if line =~# 'laravel/framework/src/Illuminate/Foundation'
+            continue
+        endif
+
+        " Match an absolute or relative path ending in .php with :line or (line)
+        " Examples:
+        "   /project/tests/Feature/Api/Some/SomeCardTest.php(54)
+        "   /home/.../PendingRequest.php(1305)
+        "   /project/vendor/.../Builder.php:601
+        let match = matchlist(line, '\(/\?[^ ()]*\.php\)[:(]\(\d\+\)[):]\?')
+        if empty(match) || empty(match[1]) || empty(match[2])
+            continue
+        endif
+
+        let filename = match[1]
+        let line_num = match[2]
+
+        call s:HandleFileOpen(line_num, filename)
     endfor
 endfunction
 
@@ -445,6 +483,8 @@ nnoremap <silent> <Leader><Space> :GFiles<CR>
 vnoremap <silent> <Leader><Space> "1y:call OpenFileWithFzf(@1, { 'use_git': 1 })<CR>
 nnoremap <silent> <Leader>gp :call OpenFileWithFzf(getline('.'), { 'use_git': 1 })<CR>
 nnoremap <silent> <Leader>gf :GFiles?<CR>
+nnoremap <silent> <Leader>gc :call OpenFileWithFzf(getline('.'), { 'use_git': 1, 'git_options': '?' })<CR>
+vnoremap <silent> <Leader>gs :call ProcessStackTraceAndOpenFiles()<CR>
 nnoremap <silent> <Leader>f :BLines<CR>
 vnoremap <silent> <Leader>f "1y:call fzf#vim#buffer_lines(trim(@1), {'options': ['--no-sort']})<CR>
 nnoremap <silent> <Leader>F :Rg<CR>
