@@ -121,8 +121,8 @@ if [ "$USER" != "root" ]; then
         ;;
     esac
 
-    if [[ -f composer.json ]]; then
-        need=$(sed -n 's/.*"php":\s*"\([^"]*\)".*/\1/p' composer.json | sed -E 's/.*\b([0-9]+\.[0-9]+)(\.\*)?.*/\1/')
+    if [[ -f composer.json && $(type jq) ]]; then
+        need=$(jq -r '.require.php' composer.json | sed -E 's/^[~^]([0-9]+\.[0-9]+).*/\1/')
         if [ -z "$need" ]; then
             echo "Cannot find PHP version in composer.json"
         fi
