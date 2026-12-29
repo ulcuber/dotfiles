@@ -536,7 +536,7 @@ For project
 sudo rc-update -s add default project
 sudo rc-update add nginx project
 sudo rc-update add mariadb project
-sudo rc-update add postgres leppv
+sudo rc-update add postgres project
 sudo rc-update add php-fpm project
 sudo rc-update add valkey project
 
@@ -552,12 +552,14 @@ sudo rc-update delete agetty.tty4 default
 sudo rc-update delete agetty.tty5 default
 sudo rc-update delete agetty.tty6 default
 
+sudo mkdir /etc/runlevels/server
 sudo rc-update add agetty.tty1 server
 sudo rc-update add NetworkManager server
 sudo rc-update add dbus server
 sudo rc-update add local server
 sudo rc-update add netmount server
 sudo rc-update add power-profiles-daemon server
+sudo rc-update add sshd server
 sudo rc-update add relay server
 sudo rc-update add x11-cleanup server
 ```

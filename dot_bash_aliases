@@ -54,6 +54,7 @@ alias x='startx'
 alias num="setxkbmap -option 'numpad:microsoft'"
 alias gov_performance="echo performance | sudo tee /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_governor"
 alias gov_powersave="echo powersave | sudo tee /sys/devices/system/cpu/cpu[0-9]*/cpufreq/scaling_governor"
+alias pref_mid="echo balance_power | sudo tee /sys/devices/system/cpu/cpu[0-9]*/cpufreq/energy_performance_preference"
 alias pref_power="echo power | sudo tee /sys/devices/system/cpu/cpu[0-9]*/cpufreq/energy_performance_preference"
 
 # env

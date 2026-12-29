@@ -12,3 +12,6 @@ indent_size = 4
 
 [.bashrc*]
 indent_size = 4
+
+[.ssh/config]
+indent_size = 2
