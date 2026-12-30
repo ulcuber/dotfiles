@@ -5,7 +5,8 @@ shape = "Beam"
 size = 16
 
 [font.normal]
-family = "Iosevka Term Thin"
+# family = "Iosevka Term Thin"
+family = "Do"
 style = "Regular"
 
 [scrolling]
