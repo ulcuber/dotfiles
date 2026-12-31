@@ -166,26 +166,97 @@ nnoremap <Leader>a "ayy:let @+ .= @a<CR>
 vnoremap <Leader>a "ay:let @+ .= @a<CR>
 
 if $TERMUX__PREFIX !=# ""
-  nnoremap <silent> <Leader>c :call system('termux-clipboard-set', getline('.'))<CR>
-  vnoremap <silent> <Leader>c "1y:call system('termux-clipboard-set', getreg('1'))<CR>
-  nnoremap <silent> <Leader>v :r !termux-clipboard-get<CR>
-  nnoremap <silent> <Leader>V :-r !termux-clipboard-get<CR>
+    nnoremap <silent> <Leader>c :call system('termux-clipboard-set', getline('.'))<CR>
+    vnoremap <silent> <Leader>c "1y:call system('termux-clipboard-set', getreg('1'))<CR>
+    nnoremap <silent> <Leader>v :r !termux-clipboard-get<CR>
+    nnoremap <silent> <Leader>V :-r !termux-clipboard-get<CR>
+elseif $SSH_CONNECTION !=# "" || $SSH_TTY !=# ""
+    function! Osc52Send(reginfo) abort
+        let l:lines = a:reginfo.regcontents
+        " OSC52 cannot transfer application/x-vim-text
+        " if a:reginfo.regtype ==# 'V'
+        "     call insert(l:lines, '', 0)
+        " endif
+        let l:blob = str2blob(l:lines)
+        let l:payload = base64_encode(blob)
+
+        if $TERM == "xterm-kitty"
+            " goto exit
+            let l:motion_type = -1
+            if a:reginfo.regtype ==# 'v'
+                " MCHAR
+                let l:motion_type = 0
+            elseif a:reginfo.regtype ==# 'V'
+                " MLINE
+                let l:motion_type = 1
+            elseif a:reginfo.regtype ==# "\<C-V>"
+                " MBLOCK
+                let l:motion_type = 2
+            endif
+            " MAUTO 0xff
+
+            call insert(blob, motion_type, 0)
+            let l:vim_payload = base64_encode(blob)
+
+            " https://sw.kovidgoyal.net/kitty/clipboard/
+            call writefile(["\x1b]5522;type=write;\x1b\\"], '/dev/fd/2', 'b')
+
+            " X11 compat
+            let l:mime = base64_encode(str2blob(['_VIM_TEXT']))
+            call writefile([printf("\x1b]5522;type=wdata:mime=%s;%s\x1b\\", l:mime, l:vim_payload)], '/dev/fd/2', 'b')
+
+            let l:mime = base64_encode(str2blob(['TEXT']))
+            call writefile([printf("\x1b]5522;type=wdata:mime=%s;%s\x1b\\", l:mime, l:payload)], '/dev/fd/2', 'b')
+
+            let l:mime = base64_encode(str2blob(['STRING']))
+            call writefile([printf("\x1b]5522;type=wdata:mime=%s;%s\x1b\\", l:mime, l:payload)], '/dev/fd/2', 'b')
+
+            " GTK4 GUI
+            let l:mime = base64_encode(str2blob(['application/x-vim-text']))
+            call writefile([printf("\x1b]5522;type=wdata:mime=%s;%s\x1b\\", l:mime, l:vim_payload)], '/dev/fd/2', 'b')
+
+            let l:mime = base64_encode(str2blob(['plain/text']))
+            call writefile([printf("\x1b]5522;type=wdata:mime=%s;%s\x1b\\", l:mime, l:payload)], '/dev/fd/2', 'b')
+
+            call writefile(["\x1b]5522;type=wdata\x1b\\"], '/dev/fd/2', 'b')
+        else
+            " c - clipboard target
+            let l:osc52 = printf("\x1b]52;c;%s\x1b\\", l:payload)
+            call writefile([l:osc52], '/dev/fd/2', 'b')
+        endif
+    endfunction
+
+    nnoremap <silent> <Leader>c "1yy:call Osc52Send(getreginfo('1'))<CR>
+    vnoremap <silent> <Leader>c "1y:call Osc52Send(getreginfo('1'))<CR>
+    nnoremap <silent> <Leader>v "1p
+    vnoremap <silent> <Leader>v "1p
+    nnoremap <silent> <Leader>V "1P
+    vnoremap <silent> <Leader>V "1P
+
+    nnoremap <Leader>d :let @1 = ''<CR>
+    nnoremap <Leader>yl :let @1 = expand('%') . ':' . line('.')<CR>:call Osc52Send(getreginfo('1'))<CR>
+    nnoremap <Leader>yf :let @1 = expand('%')<CR>:call Osc52Send(getreginfo('1'))<CR>
+
+    nnoremap <Leader>yc :let @1 = expand('%') . "\n" . join(getline(1, '$'), "\n")<CR>:call Osc52Send(getreginfo('1'))<CR>
 else
-  nnoremap <silent> <Leader>c "+yy
-  vnoremap <silent> <Leader>c "+y
-  nnoremap <silent> <Leader>v "+p
-  vnoremap <silent> <Leader>v "+p
-  nnoremap <silent> <Leader>V "+P
-  vnoremap <silent> <Leader>V "+P
+    nnoremap <silent> <Leader>c "+yy
+    vnoremap <silent> <Leader>c "+y
+    nnoremap <silent> <Leader>v "+p
+    vnoremap <silent> <Leader>v "+p
+    nnoremap <silent> <Leader>V "+P
+    vnoremap <silent> <Leader>V "+P
+
+    nnoremap <Leader>d :let @+ = ''<CR>
+    vnoremap <silent> / "1y:let @"=@0<CR>/\V<C-R>=escape(@1, '/\')<CR><CR>
+    nnoremap <Leader>yl :let @+ = expand('%') . ':' . line('.')<CR>
+    nnoremap <Leader>yf :let @+ = expand('%')<CR>
+
+    " Copy relative path on line 1 + file content
+    nnoremap <Leader>yc :let @+ = expand('%') . "\n" . join(getline(1, '$'), "\n")<CR>
 endif
 
-nnoremap <Leader>d :let @+ = ''<CR>
 vnoremap <silent> / "1y:let @"=@0<CR>/\V<C-R>=escape(@1, '/\')<CR><CR>
-nnoremap <Leader>yl :let @+ = expand('%') . ':' . line('.')<CR>
-nnoremap <Leader>yf :let @+ = expand('%')<CR>
 
-" Copy relative path on line 1 + file content
-nnoremap <Leader>yc :let @+ = expand('%') . "\n" . join(getline(1, '$'), "\n")<CR>
 " Paste from clipboard: create dirs, open tabnew, insert content, and save
 function! PasteFileFromClipboard() abort
   let l:lines = split(@+, "\n", 1)
